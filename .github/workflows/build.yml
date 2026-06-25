@@ -5,19 +5,28 @@ jobs:
     runs-on: ubuntu-latest
     steps:
     - uses: actions/checkout@v3
+    
     - name: set up JDK 17
       uses: actions/setup-java@v3
       with:
         java-version: '17'
         distribution: 'temurin'
-    - name: Initialize Android Project Structure
+        
+    - name: Clone Clean Android Template
       run: |
+        git clone https://github.com/android/architecture-templates.git template-app
+        cd template-app
         mkdir -p app/src/main/java/com/bg/emojireader
-        unzip -o emoji_project.zip -d app/src/main/
-        mv app/src/main/EmojiReaderService.kt app/src/main/java/com/bg/emojireader/
-        mv app/src/main/AndroidManifest.xml app/src/main/
-        mv app/src/main/build.gradle app/
-        echo "include ':app'" > settings.gradle
-        gradle wrapper
-    - name: Build with Gradle
-      run: ./gradlew assembleDebug
+        
+    - name: Inject Custom Program Code
+      run: |
+        unzip -o emoji_project.zip -d extracted_code/
+        cp extracted_code/EmojiReaderService.kt template-app/app/src/main/java/com/bg/emojireader/
+        cp extracted_code/AndroidManifest.xml template-app/app/src/main/
+        cp extracted_code/build.gradle template-app/app/
+        
+    - name: Build APK with Gradle Wrapper
+      run: |
+        cd template-app
+        chmod +x gradlew
+        ./gradlew assembleDebug
