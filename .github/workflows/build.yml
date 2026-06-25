@@ -10,5 +10,14 @@ jobs:
       with:
         java-version: '17'
         distribution: 'temurin'
+    - name: Initialize Android Project Structure
+      run: |
+        mkdir -p app/src/main/java/com/bg/emojireader
+        unzip -o emoji_project.zip -d app/src/main/
+        mv app/src/main/EmojiReaderService.kt app/src/main/java/com/bg/emojireader/
+        mv app/src/main/AndroidManifest.xml app/src/main/
+        mv app/src/main/build.gradle app/
+        echo "include ':app'" > settings.gradle
+        gradle wrapper
     - name: Build with Gradle
       run: ./gradlew assembleDebug
